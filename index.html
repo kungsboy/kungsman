@@ -5,8 +5,7 @@
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#37a9e8;color:#1b1430;font:700 18px system-ui,sans-serif;text-align:center}</style></head>
 <body><p id="m">불러오는 중…</p><script>
 addEventListener('hashchange',()=>location.reload());
-(async()=>{const m=document.getElementById('m'),k=/^#([\w-]{22})(?:\.|$)/.exec(location.hash);if(!k){m.textContent='받은 링크를 전체 그대로 열어 주세요.';return}
-let b;try{const r=await fetch('a.bin?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}catch{m.textContent='불러오지 못했어요. 새로고침해 주세요.';return}
-try{const raw=Uint8Array.from(atob(k[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)),t=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(t);document.close()}
-catch{m.textContent='링크가 맞지 않거나 브라우저가 오래됐어요. 받은 링크를 다시 확인해 주세요.'}})()
+(async()=>{const m=document.getElementById('m'),k=/^#([\w-]{22})(?:\.(R(?=[A-Za-z]{4}$))?(\w*))?$/.exec(location.hash);if(!k){m.textContent='받은 링크를 전체 그대로 열어 주세요.';return}
+window.LOAD=async n=>{const r=await fetch(n+'.bin?'+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('net');const b=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)),t=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(t);document.close()};
+try{await LOAD(k[2]?'b':k[3]?'c':'a')}catch(e){m.textContent=e.message==='net'||e instanceof TypeError&&/fetch|network|load/i.test(e.message)?'불러오지 못했어요. 새로고침해 주세요.':'링크가 맞지 않거나 브라우저가 오래됐어요. 받은 링크를 다시 확인해 주세요.'}})()
 </script></body></html>
